@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <Title>КОМПАС-3D v23: Извлечение габаритов и МЦХ</Title>
+    <Company>Internal Engineering Tools</Company>
+    <Product>KompasBatchExtractor</Product>
+    <Version>1.5.9</Version>
+    <Authors>Пирогов Е.М.</Authors>
+    <Copyright>Copyright © 2026 Пирогов Е.М.</Copyright>
+    <ApplicationIcon>Assets\AppLogo.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Author</_Parameter1>
+      <_Parameter2>$(Authors)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>License</_Parameter1>
+      <_Parameter2>PolyForm Noncommercial 1.0.0</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\AppLogo.ico" />
+    <None Remove="Assets\AppLogo.png" />
+    <Resource Include="Assets\AppLogo.ico" />
+    <Resource Include="Assets\AppLogo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Встраиваем LICENSE и NOTICE из корня репозитория для офлайн-просмотра в окне «О программе» (работает и в PublishSingleFile) -->
+    <EmbeddedResource Include="..\LICENSE" Condition="Exists('..\LICENSE')">
+      <Link>Legal\LICENSE</Link>
+      <LogicalName>KompasBatchExtractor.Legal.LICENSE</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\NOTICE" Condition="Exists('..\NOTICE')">
+      <Link>Legal\NOTICE</Link>
+      <LogicalName>KompasBatchExtractor.Legal.NOTICE</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Пакет для поддержки кодировки Windows-1251 в .NET 8 -->
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Готовые .NET Interop-сборки из SDK КОМПАС-3D v23 (SDK\Samples\CSharp.zip\Common\).
+         Не требуют регистрации TLB в реестре Windows и работают как в Visual Studio, так и в dotnet build. -->
+    <Reference Include="KompasAPI7">
+      <HintPath>Libs\KompasAPI7.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Kompas6Constants">
+      <HintPath>Libs\Kompas6Constants.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Kompas6Constants3D">
+      <HintPath>Libs\Kompas6Constants3D.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Kompas6API5">
+      <HintPath>Libs\Kompas6API5.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

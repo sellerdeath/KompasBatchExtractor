@@ -1,0 +1,92 @@
+<Window x:Class="KompasBatchExtractor.LicenseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Лицензия и правовые сведения"
+        Icon="Assets/AppLogo.ico"
+        Height="520" Width="640"
+        MinHeight="380" MinWidth="500"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Grid.Row="0" Background="#F5F7FA" BorderBrush="#DCE3EC" BorderThickness="1"
+                CornerRadius="4" Padding="12,8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Image Grid.Column="0" Source="Assets/AppLogo.png" Width="34" Height="34"
+                       Margin="0,0,12,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="PolyForm Noncommercial License 1.0.0"
+                               FontSize="15" FontWeight="Bold" Foreground="#1F2937"/>
+                    <TextBlock Text="SPDX: PolyForm-Noncommercial-1.0.0 • Встроенная офлайн-копия (LICENSE и NOTICE)"
+                               FontSize="11.5" Foreground="#5A6577" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Вкладки LICENSE / NOTICE -->
+        <TabControl x:Name="TabsLegal" Grid.Row="1" Margin="0,0,0,12">
+            <TabItem Header="Лицензия (LICENSE)">
+                <TextBox x:Name="TxtLicense"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas"
+                         FontSize="12"
+                         Padding="10"
+                         Background="#FAFAFA"
+                         BorderThickness="0"/>
+            </TabItem>
+            <TabItem Header="Сторонние компоненты (NOTICE)">
+                <TextBox x:Name="TxtNotice"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas"
+                         FontSize="12"
+                         Padding="10"
+                         Background="#FAFAFA"
+                         BorderThickness="0"/>
+            </TabItem>
+        </TabControl>
+
+        <!-- Нижняя панель кнопок -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="BtnCopy" Grid.Column="0" Content="Копировать текст"
+                    Width="135" Height="30" Margin="0,0,8,0" Click="BtnCopy_Click"/>
+
+            <Button x:Name="BtnOpenOnline" Grid.Column="1" Content="Открыть в SPDX..."
+                    Width="135" Height="30" ToolTip="Открыть полный текст лицензии в реестре SPDX (требуется интернет)"
+                    Click="BtnOpenOnline_Click"/>
+
+            <TextBlock x:Name="LblCopyFeedback" Grid.Column="2" Text=""
+                       VerticalAlignment="Center" Margin="10,0,0,0"
+                       FontSize="11.5" Foreground="#15803D"/>
+
+            <Button Grid.Column="3" Content="Закрыть" Width="100" Height="30"
+                    IsDefault="True" IsCancel="True" Click="BtnClose_Click"/>
+        </Grid>
+    </Grid>
+</Window>
