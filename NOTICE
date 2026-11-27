@@ -12,6 +12,6 @@ Copyright (c) 2026 Пирогов Е.М.
    Не включены в данный репозиторий и не подпадают под действие лицензии проекта.
    Использование и распространение регулируются лицензионным соглашением на КОМПАС-3D и SDK АСКОН.
 
-2. System.Text.Encoding.CodePages (NuGet, v8.0.0)
-   Правообладатель: .NET Foundation and Contributors (Microsoft).
-   Лицензия: MIT License (https://licenses.nuget.org/MIT).
+2. Microsoft.WindowsAppSDK (WinUI 3 / Windows App SDK)
+   Правообладатель: Microsoft Corporation.
+   Лицензия: MIT License.

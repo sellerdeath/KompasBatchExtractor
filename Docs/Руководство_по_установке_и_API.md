@@ -3,8 +3,8 @@
 ## 1. Системные требования
 - **ОС:** Windows 10 / Windows 11 (64-разрядная).
 - **САПР:** Установленный КОМПАС-3D v23 (x64) с активной лицензией, разрешающей автоматизацию через COM API.
-- **Платформа:** .NET 8.0 Desktop Runtime (x64).
-- **Инструменты сборки:** Visual Studio 2022 (нагрузка «Разработка классических приложений .NET») или .NET 8 SDK (`dotnet build`).
+- **Платформа:** .NET 10.0 Desktop Runtime (x64) + Windows App Runtime (либо автономный `.exe`).
+- **Инструменты сборки:** Visual Studio 2022 (нагрузка «Разработка классических приложений .NET») или .NET 10 SDK (`dotnet build`).
 
 ## 2. Сборка проекта из исходного кода
 Проприетарные .NET Interop-библиотеки из SDK КОМПАС-3D v23 исключены из репозитория через `.gitignore`. Перед первой сборкой скопируйте 4 файла из локально установленного SDK КОМПАС-3D v23 (`SDK\Samples\CSharp.zip` → `Common\`) в папку `KompasBatchExtractor\Libs\` (они уже прописаны в `KompasBatchExtractor.csproj` без зависимости от регистрации `.tlb` в реестре Windows):
@@ -18,22 +18,22 @@
 2. Убедитесь, что выбрана платформа **`x64`** (конфигурация `Debug | x64` для отладки или `Release | x64` для выпуска).
 3. Выполните сборку (`Сборка -> Собрать решение` / `Ctrl+Shift+B`) или запустите проект клавишей **`F5`**.
    *(Также поддерживается консольная сборка командой `dotnet build -c Release`.)*
-4. Готовый исполняемый файл `KompasBatchExtractor.exe` вместе с Interop-библиотеками появится в папке `KompasBatchExtractor\bin\x64\Release\net8.0-windows\`.
+4. Готовый исполняемый файл `KompasBatchExtractor.exe` вместе с Interop-библиотеками появится в папке `KompasBatchExtractor\bin\x64\Release\net10.0-windows10.0.19041.0\`.
 
 ## 2.1. Публикация релиза в один `.exe`-файл
 В проект (`KompasBatchExtractor\Properties\PublishProfiles\`) добавлены два готовых профиля публикации в один файл (`PublishSingleFile=true`, без `.pdb` и без тримминга для корректной работы WPF и COM Interop):
 
 | Профиль / скрипт | Режим | Размер | Выходная папка |
 | :--- | :--- | :--- | :--- |
-| `SingleFile-FrameworkDependent-x64` (`publish_single_fx.cmd`) | Зависимый от **.NET 8 Desktop Runtime (x64)** | ~2–3 МБ | `KompasBatchExtractor\bin\Publish\SingleFile-FrameworkDependent-x64\` |
-| `SingleFile-SelfContained-x64` (`publish_single_standalone.cmd`) | Полностью автономный (включает .NET 8 и нативные DLL WPF) | ~65–75 МБ | `KompasBatchExtractor\bin\Publish\SingleFile-SelfContained-x64\` |
+| `Folder-FrameworkDependent-x64` (`publish_folder_fx.cmd`) | Компактная папка (зависимая от **.NET 10** и **Windows App Runtime**) | ~2–3 МБ | `KompasBatchExtractor\bin\Publish\Folder-FrameworkDependent-x64\` |
+| `SingleFile-SelfContained-x64` (`publish_single_standalone.cmd`) | Полностью автономный (включает .NET 10, WinUI 3 и Windows App SDK) | ~65–75 МБ | `KompasBatchExtractor\bin\Publish\SingleFile-SelfContained-x64\` |
 
 **Способы публикации:**
-- **В Visual Studio:** ПКМ по проекту `KompasBatchExtractor` → **Опубликовать (Publish)** → выберите профиль (`SingleFile-FrameworkDependent-x64` или `SingleFile-SelfContained-x64`) → **Опубликовать**.
-- **Через скрипт:** запустите `publish_single_fx.cmd` или `publish_single_standalone.cmd` в корне решения.
+- **В Visual Studio:** ПКМ по проекту `KompasBatchExtractor` → **Опубликовать (Publish)** → выберите профиль (`Folder-FrameworkDependent-x64` или `SingleFile-SelfContained-x64`) → **Опубликовать**.
+- **Через скрипт:** запустите `publish_folder_fx.cmd` или `publish_single_standalone.cmd` в корне решения.
 - **Через CLI:**
   ```powershell
-  dotnet publish KompasBatchExtractor\KompasBatchExtractor.csproj -p:PublishProfile=SingleFile-FrameworkDependent-x64
+  dotnet publish KompasBatchExtractor\KompasBatchExtractor.csproj -p:PublishProfile=Folder-FrameworkDependent-x64
   dotnet publish KompasBatchExtractor\KompasBatchExtractor.csproj -p:PublishProfile=SingleFile-SelfContained-x64
   ```
 

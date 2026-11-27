@@ -1,4 +1,5 @@
 using System;
+using Microsoft.UI.Xaml;
 
 namespace KompasBatchExtractor.Models
 {
@@ -23,6 +24,32 @@ namespace KompasBatchExtractor.Models
         OnlyAssemblies // Только *.a3d
     }
 
+    public enum AppThemePreference
+    {
+        System = 0,
+        Light = 1,
+        Dark = 2
+    }
+
+    public enum LogSeverity
+    {
+        Info,
+        Success,
+        Warning,
+        Error
+    }
+
+    public sealed class LogEntry
+    {
+        public string FormattedLine { get; set; } = string.Empty;
+        public LogSeverity Severity { get; set; } = LogSeverity.Info;
+
+        public Visibility InfoVisibility => Severity == LogSeverity.Info ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility SuccessVisibility => Severity == LogSeverity.Success ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility WarningVisibility => Severity == LogSeverity.Warning ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility ErrorVisibility => Severity == LogSeverity.Error ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     public class AppSettings
     {
         public string LastSourceFolder { get; set; } = "";
@@ -30,6 +57,7 @@ namespace KompasBatchExtractor.Models
         public int CalcModeIndex { get; set; } = 0;
         public int FileFilterIndex { get; set; } = 0;
         public int EncodingIndex { get; set; } = 0;
+        public int ThemeModeIndex { get; set; } = 0; // 0 = Системная, 1 = Светлая, 2 = Тёмная
     }
 
     public class ModelRecord
@@ -47,8 +75,8 @@ namespace KompasBatchExtractor.Models
         public double VolumeM3 { get; set; }     // Объём, м³
 
         /// <summary>
-        /// Полнота состава модели: true — все компоненты сборки загружены и без ошибок (или это деталь),
-        /// false — в сборке отсутствуют/не загружены один или несколько компонентов (данные могут быть неточными).
+        /// Полнота состава модели: true — все компоненты сборки загружены и присутствуют на диске (или это деталь),
+        /// false — в сборке отсутствуют/не загружены один или несколько компонентов.
         /// </summary>
         public bool IsCompositionComplete { get; set; } = true;
 
@@ -85,23 +113,17 @@ namespace KompasBatchExtractor.Models
             }
             else
             {
-                // Расстояние от Центра Масс (cx, cy, cz) до ближайшей опорной грани параллелепипеда:
-                // - Вдоль оси Z (расстояние до горизонтальной плоскости основания XY):
                 double distToPlaneXY = Math.Min(Math.Abs(cz - z1), Math.Abs(z2 - cz));
-                // - Вдоль оси X (расстояние до боковой плоскости ZY):
                 double distToPlaneZY = Math.Min(Math.Abs(cx - x1), Math.Abs(x2 - cx));
-                // - Вдоль оси Y (расстояние до плоскости XZ):
                 double distToPlaneXZ = Math.Min(Math.Abs(cy - y1), Math.Abs(y2 - cy));
 
                 var axes = new[]
                 {
-                    // Priority: 1 — плоскость XY (ось Z), 2 — плоскость ZY (ось X), 3 — плоскость XZ (ось Y)
                     new { Axis = "X", Size = dx, DistToCm = distToPlaneZY, Priority = 2 },
                     new { Axis = "Y", Size = dy, DistToCm = distToPlaneXZ, Priority = 3 },
                     new { Axis = "Z", Size = dz, DistToCm = distToPlaneXY, Priority = 1 }
                 };
 
-                // 1. Максимальный габарит из трех — это Длина (L).
                 int lIndex = 0;
                 for (int i = 1; i < 3; i++)
                 {
@@ -112,8 +134,6 @@ namespace KompasBatchExtractor.Models
                 }
 
                 double length = axes[lIndex].Size;
-
-                // 2. Две оставшиеся оси претендуют на Высоту (H) и Ширину (W)
                 int idx1 = (lIndex + 1) % 3;
                 int idx2 = (lIndex + 2) % 3;
 
@@ -122,11 +142,8 @@ namespace KompasBatchExtractor.Models
 
                 double height, width;
 
-                // Ось, вдоль которой расстояние от ЦМ до грани МИНИМАЛЬНО — это Высота (H) (деталь устойчиво лежит на этой грани),
-                // оставшаяся ось — Ширина (W).
                 if (Math.Abs(cand1.DistToCm - cand2.DistToCm) <= Tolerance)
                 {
-                    // При равенстве расстояний до ЦМ выбираем по приоритету плоскостей: XY (1), затем ZY (2)
                     if (cand1.Priority < cand2.Priority)
                     {
                         height = cand1.Size;
