@@ -46,30 +46,7 @@ Interop-библиотеки КОМПАС-3D принадлежат ООО «А�
 | `SingleFile-SelfContained-x64` (`publish_single_standalone.cmd`) | **Один автономный `.exe`** | Включает .NET 10, WinUI 3 и Windows App SDK (установка рантаймов не нужна) | `KompasBatchExtractor\bin\Publish\SingleFile-SelfContained-x64\` |
 | `Folder-FrameworkDependent-x64` (`publish_folder_fx.cmd`) | Компактная папка | Требует .NET 10 Desktop Runtime x64 и Windows App Runtime *(WinUI 3 не поддерживает SingleFile без SelfContained)* | `KompasBatchExtractor\bin\Publish\Folder-FrameworkDependent-x64\` |
 
-## Обновление существующего GitHub-репозитория (без потери истории версий)
 
-Чтобы GitHub распознал `v2.0.1` как новую версию того же репозитория (а не другой проект), **не удаляйте скрытую папку `.git`**:
-
-```powershell
-# 1. В корне вашего локального клона репозитория очистите старые файлы, сохранив .git и KompasBatchExtractor\Libs
-Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object {
-    if ($_.Name -eq 'KompasBatchExtractor') {
-        Get-ChildItem $_.FullName -Force | Where-Object { $_.Name -ne 'Libs' } | Remove-Item -Recurse -Force
-    } else {
-        Remove-Item $_.FullName -Recurse -Force
-    }
-}
-
-# 2. Распакуйте архив v2.0.1 прямо в эту же папку репозитория
-# 3. Зафиксируйте обновление и тег новой версии:
-git add -A
-git commit -m "Migrate KompasBatchExtractor to WinUI 3 and .NET 10 (v2.0.1)"
-git push
-git tag v2.0.1
-git push origin v2.0.1
-```
-
-После этого в разделе **Releases** на GitHub создайте релиз на базе тега `v2.0.1` и прикрепите собранный `KompasBatchExtractor.exe`.
 
 ## Запуск из командной строки (без GUI)
 
