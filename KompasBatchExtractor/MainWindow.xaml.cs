@@ -31,6 +31,8 @@ namespace KompasBatchExtractor
 
         private readonly IntPtr _hwnd;
         private readonly ThemeHelper _themeHelper = new ThemeHelper();
+        private readonly AppNotificationService _notifications = new AppNotificationService();
+        private volatile bool _enableNotifications = true;
         private readonly Stopwatch _stopwatch = new Stopwatch();
         private readonly DispatcherQueueTimer _uiSyncTimer;
         private readonly SemaphoreSlim _dialogLock = new SemaphoreSlim(1, 1);
@@ -83,11 +85,38 @@ namespace KompasBatchExtractor
             AppWindow.Changed += AppWindow_Changed;
             AppWindow.Closing += AppWindow_Closing;
 
+            _notifications.ActionInvoked += OnNotificationActionInvoked;
+            _notifications.Initialize();
+
             LoadSavedUserSettings();
             _isInitialized = true;
 
             ApplyCurrentTheme();
             ScheduleFileListScan(debounceMs: 0);
+        }
+
+        private void OnNotificationActionInvoked(string action, string csvPath)
+        {
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+            {
+                if (_isClosed)
+                    return;
+
+                if (string.Equals(action, "openFolder", StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrWhiteSpace(csvPath))
+                {
+                    OpenOutputFolder(csvPath);
+                    return;
+                }
+
+                // Разворачиваем окно из свёрнутого состояния и выводим на передний план
+                if (AppWindow.Presenter is OverlappedPresenter p && p.State == OverlappedPresenterState.Minimized)
+                    p.Restore();
+
+                Activate();
+                TaskbarHelper.StopFlash(_hwnd);
+                TryTriggerPendingDialog();
+            });
         }
 
         private void ConfigureWindowChromeAndBackdrop()
@@ -166,6 +195,15 @@ namespace KompasBatchExtractor
             SaveCurrentUserSettings();
         }
 
+        private void ChkNotifications_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (!_isInitialized)
+                return;
+
+            _enableNotifications = ChkNotifications.IsChecked == true;
+            SaveCurrentUserSettings();
+        }
+
         private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
         {
             if (args.WindowActivationState != WindowActivationState.Deactivated)
@@ -213,6 +251,7 @@ namespace KompasBatchExtractor
             TaskbarHelper.StopFlash(_hwnd);
             TaskbarHelper.ClearProgress(_hwnd);
             _win10TopBorderFix?.Dispose();
+            _notifications.Dispose();
             SaveCurrentUserSettings();
         }
 
@@ -254,6 +293,9 @@ namespace KompasBatchExtractor
             _currentThemePref = (AppThemePreference)themeIdx;
             CmbTheme.SelectedIndex = themeIdx;
 
+            _enableNotifications = s.EnableNotifications;
+            ChkNotifications.IsChecked = s.EnableNotifications;
+
             if (!string.IsNullOrWhiteSpace(s.LastSourceFolder))
                 TxtSourceFolder.Text = s.LastSourceFolder;
             if (!string.IsNullOrWhiteSpace(s.LastOutputCsv))
@@ -269,7 +311,8 @@ namespace KompasBatchExtractor
                 CalcModeIndex = CmbCalcMode.SelectedIndex,
                 FileFilterIndex = CmbFileFilter.SelectedIndex,
                 EncodingIndex = CmbEncoding.SelectedIndex,
-                ThemeModeIndex = (int)_currentThemePref
+                ThemeModeIndex = (int)_currentThemePref,
+                EnableNotifications = _enableNotifications
             });
         }
 
@@ -666,6 +709,16 @@ namespace KompasBatchExtractor
                     TaskbarHelper.ClearProgress(_hwnd);
 
                 TaskbarHelper.FlashIfInactive(_hwnd);
+                if (_enableNotifications && !TaskbarHelper.IsForeground(_hwnd))
+                {
+                    _notifications.ShowCompletion(
+                        wasCancelled,
+                        totalElapsed,
+                        successCount,
+                        incompleteCount,
+                        errorCount,
+                        csvPath);
+                }
 
                 Func<Task> showSummary = async () =>
                 {
@@ -704,6 +757,10 @@ namespace KompasBatchExtractor
 
                 TaskbarHelper.SetProgress(_hwnd, TaskbarProgressState.Error, 1.0);
                 TaskbarHelper.FlashIfInactive(_hwnd);
+                if (_enableNotifications && !TaskbarHelper.IsForeground(_hwnd))
+                {
+                    _notifications.ShowError(ex.Message);
+                }
 
                 string errMsg = ex.Message;
                 Func<Task> showError = async () =>
@@ -1025,7 +1082,7 @@ namespace KompasBatchExtractor
             }
             string version = !string.IsNullOrWhiteSpace(infoVersion)
                 ? infoVersion
-                : asm.GetName().Version?.ToString(3) ?? "2.0.0";
+                : asm.GetName().Version?.ToString(3) ?? "2.0.1";
 
             string author = asm.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .FirstOrDefault(a => a.Key == "Author")?.Value;

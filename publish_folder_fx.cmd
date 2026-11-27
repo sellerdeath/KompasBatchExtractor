@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-echo Публикация KompasBatchExtractor 2.0.0 (WinUI 3 + .NET 10, компактная папка, зависимая от .NET 10 и Windows App Runtime)...
+echo Публикация KompasBatchExtractor 2.0.1 (WinUI 3 + .NET 10, компактная папка, зависимая от .NET 10 и Windows App Runtime)...
 dotnet publish "%~dp0KompasBatchExtractor\KompasBatchExtractor.csproj" -p:PublishProfile=Folder-FrameworkDependent-x64
 if %ERRORLEVEL% neq 0 (
     echo.

@@ -58,6 +58,7 @@ namespace KompasBatchExtractor.Models
         public int FileFilterIndex { get; set; } = 0;
         public int EncodingIndex { get; set; } = 0;
         public int ThemeModeIndex { get; set; } = 0; // 0 = Системная, 1 = Светлая, 2 = Тёмная
+        public bool EnableNotifications { get; set; } = true;
     }
 
     public class ModelRecord

@@ -183,7 +183,7 @@
                             </ComboBox>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Spacing="12">
+                        <StackPanel Grid.Column="1" Spacing="8">
                             <ComboBox x:Name="CmbEncoding"
                                       Header="Кодировка CSV и лог-файлов:"
                                       HorizontalAlignment="Stretch"
@@ -192,7 +192,14 @@
                                 <ComboBoxItem Content="Windows-1251 (старые версии MS Excel)"/>
                             </ComboBox>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,12,0,0">
+                            <CheckBox x:Name="ChkNotifications"
+                                      Content="Системные уведомления Windows при работе в фоне"
+                                      IsChecked="True"
+                                      ToolTipService.ToolTip="Показывать баннер в Центре уведомлений Windows 10/11 при завершении или ошибке, когда окно свёрнуто или неактивно"
+                                      Checked="ChkNotifications_Toggled"
+                                      Unchecked="ChkNotifications_Toggled"/>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,2,0,0">
                                 <ProgressRing x:Name="RingScanning" Width="16" Height="16" IsActive="False" Visibility="Collapsed"/>
                                 <TextBlock x:Name="LblFoundFilesCount"
                                            Text="Найдено файлов для чтения: 0"
