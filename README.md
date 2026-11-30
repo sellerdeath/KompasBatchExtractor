@@ -60,5 +60,5 @@ Copyright © 2026 Пирогов Е.М.
 
 Распространяется по лицензии **PolyForm Noncommercial License 1.0.0** (`SPDX: PolyForm-Noncommercial-1.0.0`, см. [LICENSE](./LICENSE) и [SPDX License List](https://spdx.org/licenses/PolyForm-Noncommercial-1.0.0.html)) — бесплатно для личных, учебных и иных некоммерческих целей. Любое коммерческое и корпоративное использование без письменного разрешения автора запрещено.
 
-По вопросам коммерческого лицензирования: `<укажите email или Telegram>`.  
+По вопросам коммерческого лицензирования: `<mr.eugenepie@outlook.com>`.  
 Сведения о сторонних компонентах см. в файле [NOTICE](./NOTICE).
